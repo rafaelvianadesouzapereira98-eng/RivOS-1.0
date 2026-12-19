@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - RivOS</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Roboto, sans-serif;
+            user-select: none;
+        }
+        body {
+            background-color: #121212;
+            color: #fff;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1e1e1e;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+        }
+        .search-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 14px;
+            user-select: text;
+        }
+
+        .settings-section {
+            background: #1e1e1e;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .section-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #9ca3af;
+            padding: 12px 16px 4px 16px;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .settings-item:last-child { border-bottom: none; }
+        .settings-item:hover { background: rgba(255,255,255,0.04); }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .item-left .material-icons {
+            color: #60a5fa;
+            font-size: 22px;
+        }
+        .item-title { font-size: 15px; font-weight: 400; }
+        .item-sub { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+
+        .item-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #374151;
+            transition: 0.25s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #fff;
+            transition: 0.25s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #1a73e8; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .panel-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #121212;
+            z-index: 50;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .panel-modal.open { display: block; }
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .btn.secondary { background: #2d2d2d; }
+        .btn.danger { background: #b91c1c; }
+        .field {
+            width: 100%;
+            background: #1e1e1e;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff;
+            margin-bottom: 10px;
+            user-select: text;
+        }
+        .status-pill {
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(96,165,250,0.15);
+            color: #93c5fd;
+        }
+
+        /* Grade de padrão desenhável */
+        .pattern-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: #16181d;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            touch-action: none;
+        }
+        .pattern-box.open { display: flex; }
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 62px);
+            gap: 18px;
+        }
+        .p-node {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.28);
+            background: rgba(255,255,255,0.06);
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+        .p-node.on {
+            border-color: #60a5fa;
+            background: rgba(96,165,250,0.38);
+            transform: scale(1.1);
+        }
+        .pattern-preview {
+            font-size: 12px;
+            color: #9ca3af;
+            min-height: 16px;
+        }
+        .truth-output {
+            width: 100%;
+            min-height: 150px;
+            background: #121212;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 12px;
+            color: #d1d5db;
+            font-family: monospace;
+            font-size: 12px;
+            user-select: text;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-header">
+        <h1>Configurações</h1>
+        <span class="status-pill" id="securityBadge">Bloqueio: desligado</span>
+    </div>
+
+    <div class="search-box">
+        <span class="material-icons" style="color:#9ca3af;">search</span>
+        <input id="settingsSearch" type="text" placeholder="Pesquisar em Configurações..." oninput="filtrarConfig(this.value)">
+    </div>
+
+    <!-- Rede e Conectividade -->
+    <div class="settings-section" data-group="rede">
+        <div class="section-label">Rede e conectividade</div>
+        <div class="settings-item" onclick="toggleSwitch('wifiSwitch')">
+            <div class="item-left">
+                <span class="material-icons">wifi</span>
+                <div><div class="item-title">Wi-Fi</div><div class="item-sub" id="wifiSub">Conectado</div></div>
+            </div>
+            <label class="switch" onclick="event.stopPropagation()">
+                <input type="checkbox" id="wifiSwitch" checked onchange="emitirQS('Wifi', this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="settings-item" onclick="toggleSwitch('btSwitch')">
+            <div class="item-left">
+                <span class="material-icons">bluetooth</span>
+                <div><div class="item-title">Bluetooth</div><div class="item-sub">Desativado</div></div>
+            </div>
+            <label class="switch" onclick="event.stopPropagation()">
+                <input type="checkbox" id="btSwitch" onchange="emitirQS('Bluetooth', this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="settings-item" onclick="toggleSwitch('mobileSwitch')">
+            <div class="item-left">
+                <span class="material-icons">signal_cellular_alt</span>
+                <div><div class="item-title">Dados móveis</div><div class="item-sub">Ativo</div></div>
+            </div>
+            <label class="switch" onclick="event.stopPropagation()">
+                <input type="checkbox" id="mobileSwitch" checked onchange="emitirQS('Mobile', this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Tela e Som -->
+    <div class="settings-section" data-group="tela som">
+        <div class="section-label">Tela e som</div>
+        <div class="settings-item" onclick="abrirPainel('displayPanel')">
+            <div class="item-left">
+                <span class="material-icons">brightness_medium</span>
+                <div><div class="item-title">Brilho e tela</div><div class="item-sub" id="brightnessSub">100%</div></div>
+            </div>
+            <div class="item-right"><span class="material-icons">chevron_right</span></div>
+        </div>
+        <div class="settings-item" onclick="abrirPainel('soundPanel')">
+            <div class="item-left">
+                <span class="material-icons">volume_up</span>
+                <div><div class="item-title">Som e volume</div><div class="item-sub" id="volumeSub">80%</div></div>
+            </div>
+            <div class="item-right"><span class="material-icons">chevron_right</span></div>
+        </div>
+        <div class="settings-item" onclick="pedirWallpaperHost()">
+            <div class="item-left">
+                <span class="material-icons">wallpaper</span>
+                <div><div class="item-title">Plano de fundo</div><div class="item-sub">Abrir seletor do RivOS</div></div>
+            </div>
+            <div class="item-right"><span class="material-icons">chevron_right</span></div>
+        </div>
+    </div>
+
+    <!-- Segurança e Privacidade -->
+    <div class="settings-section" data-group="seguranca bloqueio">
+        <div class="section-label">Segurança e privacidade</div>
+        <div class="settings-item" onclick="abrirPainel('securityPanel')">
+            <div class="item-left">
+                <span class="material-icons">lock</span>
+                <div>
+                    <div class="item-title">Bloqueio de tela</div>
+                    <div class="item-sub" id="securitySub">Desativado (sincronizado com security-truth.json)</div>
+                </div>
+            </div>
+            <div class="item-right"><span class="material-icons">chevron_right</span></div>
+        </div>
+    </div>
+
+    <!-- Aplicativos e Sistema -->
+    <div class="settings-section" data-group="sistema apps">
+        <div class="section-label">Sistema</div>
+        <div class="settings-item" onclick="abrirPainel('aboutPanel')">
+            <div class="item-left">
+                <span class="material-icons">info</span>
+                <div><div class="item-title">Sobre o RivOS</div><div class="item-sub">RivOS UI System • Build 0.5</div></div>
+            </div>
+            <div class="item-right"><span class="material-icons">chevron_right</span></div>
+        </div>
+        <div class="settings-item" onclick="abrirPainel('truthPanel')">
+            <div class="item-left">
+                <span class="material-icons">data_object</span>
+                <div><div class="item-title">JSON de segurança (Acode)</div><div class="item-sub" id="truthLinkSub">Copiar ou colar no security-truth.json sem crash</div></div>
+            </div>
+            <div class="item-right"><span class="material-icons">chevron_right</span></div>
+        </div>
+    </div>
+
+    <!-- Painel Brilho -->
+    <div class="panel-modal" id="displayPanel">
+        <div class="panel-header">
+            <span class="material-icons" style="cursor:pointer;" onclick="fecharPaineis()">arrow_back</span>
+            <h2>Brilho e tela</h2>
+        </div>
+        <div class="settings-section" style="padding:16px;">
+            <div class="item-title" style="margin-bottom:10px;">Brilho do sistema</div>
+            <input type="range" min="0.1" max="1" step="0.01" value="1" id="cfgBrightness" style="width:100%;" oninput="atualizarBrilho(this.value)">
+        </div>
+    </div>
+
+    <!-- Painel Som -->
+    <div class="panel-modal" id="soundPanel">
+        <div class="panel-header">
+            <span class="material-icons" style="cursor:pointer;" onclick="fecharPaineis()">arrow_back</span>
+            <h2>Som e volume</h2>
+        </div>
+        <div class="settings-section" style="padding:16px;">
+            <div class="item-title" style="margin-bottom:10px;">Volume multimídia</div>
+            <input type="range" min="0" max="1" step="0.01" value="0.8" id="cfgVolume" style="width:100%;" oninput="atualizarVolume(this.value)">
+        </div>
+    </div>
+
+    <!-- Painel Segurança -->
+    <div class="panel-modal" id="securityPanel">
+        <div class="panel-header">
+            <span class="material-icons" style="cursor:pointer;" onclick="fecharPaineis()">arrow_back</span>
+            <h2>Bloqueio de tela</h2>
+        </div>
+        <div class="settings-section" style="padding:16px;">
+            <label class="item-sub" style="display:block; margin-bottom:6px;">Método</label>
+            <select id="secTipo" class="field" onchange="alternarCampoSeguranca()">
+                <option value="pin">PIN (4 dígitos)</option>
+                <option value="senha">Senha</option>
+                <option value="padrao">Padrão (desenhar)</option>
+            </select>
+
+            <div id="secTextWrap">
+                <label class="item-sub" style="display:block; margin-bottom:6px;">Chave secreta</label>
+                <input id="secChave" class="field" type="password" placeholder="Digite PIN ou senha">
+            </div>
+
+            <div id="secPatternWrap" class="pattern-box">
+                <div class="item-sub">Arraste para conectar ao menos 3 pontos</div>
+                <div class="pattern-grid" id="secPatternGrid">
+                    <div class="p-node" data-id="0"></div><div class="p-node" data-id="1"></div><div class="p-node" data-id="2"></div>
+                    <div class="p-node" data-id="3"></div><div class="p-node" data-id="4"></div><div class="p-node" data-id="5"></div>
+                    <div class="p-node" data-id="6"></div><div class="p-node" data-id="7"></div><div class="p-node" data-id="8"></div>
+                </div>
+                <div class="pattern-preview" id="secPatternPreview">Nenhum padrão desenhado</div>
+                <button type="button" class="btn secondary" onclick="limparPadraoSec()">Limpar padrão</button>
+            </div>
+
+            <button class="btn" onclick="ativarBloqueio()">Ativar bloqueio</button>
+            <button class="btn secondary" onclick="abrirPainel('truthPanel')">Ver / copiar JSON para Acode</button>
+            <button class="btn danger" onclick="desativarBloqueio()">Desativar bloqueio</button>
+        </div>
+    </div>
+
+    <!-- Painel JSON (compatível com Acode, sem blob:/DownloadManager) -->
+    <div class="panel-modal" id="truthPanel">
+        <div class="panel-header">
+            <span class="material-icons" style="cursor:pointer;" onclick="fecharPaineis()">arrow_back</span>
+            <h2>security-truth.json</h2>
+        </div>
+        <div class="settings-section" style="padding:16px;">
+            <div class="item-sub" style="line-height:1.5;">
+                No Android/Acode, o navegador não grava <code>security-truth.json</code> sozinho sem crash de <code>blob:</code>.
+                Use os botões abaixo para copiar o JSON e colar no arquivo <code>security-truth.json</code> na árvore do Acode.
+            </div>
+            <textarea id="truthJsonBox" class="truth-output" spellcheck="false"></textarea>
+            <button class="btn" onclick="copiarTruthJson()">Copiar JSON</button>
+            <button class="btn secondary" onclick="aplicarJsonColado()">Aplicar JSON colado na sessão</button>
+        </div>
+    </div>
+
+    <!-- Painel Sobre -->
+    <div class="panel-modal" id="aboutPanel">
+        <div class="panel-header">
+            <span class="material-icons" style="cursor:pointer;" onclick="fecharPaineis()">arrow_back</span>
+            <h2>Sobre o RivOS</h2>
+        </div>
+        <div class="settings-section" style="padding:16px; line-height:1.7;">
+            <div><strong>Sistema:</strong> RivOS UI System</div>
+            <div><strong>Fonte de segurança:</strong> security-truth.json</div>
+            <div><strong>Cache de sessão:</strong> riv_security_state</div>
+        </div>
+    </div>
+
+    <script>
+        const canalSeguranca = ("BroadcastChannel" in window) ? new BroadcastChannel("rivos_security_channel") : null;
+        let secPatternSeq = [];
+        let secPatternDragging = false;
+        let estadoAtualSeguranca = {
+            sistema: "RivOS",
+            versao_politica: "1.0.0-no-biometrics",
+            biometria: { facial: false, impressao_digital: false },
+            ativo: false,
+            tipo: null,
+            chaveSecreta: null,
+            algoritmo: "FNV1A-32",
+            exibir_binario_hash: true
+        };
+
+        function hashFnv1a(str) {
+            let h = 0x811c9dc5;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 0x01000193);
+            }
+            return "sec_" + (h >>> 0).toString(16);
+        }
+
+        function normalizarSeguranca(raw) {
+            const base = {
+                sistema: "RivOS",
+                versao_politica: "1.0.0-no-biometrics",
+                biometria: { facial: false, impressao_digital: false },
+                ativo: false,
+                tipo: null,
+                chaveSecreta: null,
+                algoritmo: "FNV1A-32",
+                exibir_binario_hash: true
+            };
+            if (!raw || typeof raw !== "object") return base;
+            const tipoValido = raw.tipo === "pin" || raw.tipo === "senha" || raw.tipo === "padrao" ? raw.tipo : null;
+            const chaveValida = typeof raw.chaveSecreta === "string" && raw.chaveSecreta.trim() ? raw.chaveSecreta.trim() : null;
+            const ativo = raw.ativo === true && Boolean(tipoValido) && Boolean(chaveValida);
+            return {
+                ...base,
+                ...raw,
+                biometria: {
+                    facial: Boolean(raw.biometria && raw.biometria.facial),
+                    impressao_digital: Boolean(raw.biometria && raw.biometria.impressao_digital)
+                },
+                ativo,
+                tipo: ativo ? tipoValido : null,
+                chaveSecreta: ativo ? chaveValida : null,
+                algoritmo: "FNV1A-32"
+            };
+        }
+
+        function construirPayloadTruth(estado) {
+            const n = normalizarSeguranca(estado);
+            return {
+                sistema: n.sistema,
+                versao_politica: n.versao_politica,
+                biometria: n.biometria,
+                ativo: n.ativo,
+                tipo: n.tipo,
+                chaveSecreta: n.chaveSecreta,
+                algoritmo: "FNV1A-32",
+                exibir_binario_hash: true
+            };
+        }
+
+        function enviarHost(payload) {
+            try {
+                if (canalSeguranca) canalSeguranca.postMessage({ source: "rivos-settings", ...payload });
+            } catch (_) {}
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ source: "rivos-settings", ...payload }, "*");
+                }
+            } catch (_) {}
+        }
+
+        function abrirPainel(id) {
+            fecharPaineis();
+            document.getElementById(id).classList.add("open");
+            if (id === "securityPanel") alternarCampoSeguranca();
+            if (id === "truthPanel") atualizarCaixaTruth();
+        }
+        function fecharPaineis() {
+            document.querySelectorAll(".panel-modal").forEach(p => p.classList.remove("open"));
+        }
+
+        function alternarCampoSeguranca() {
+            const tipo = document.getElementById("secTipo").value;
+            const textWrap = document.getElementById("secTextWrap");
+            const patWrap = document.getElementById("secPatternWrap");
+            if (tipo === "padrao") {
+                textWrap.style.display = "none";
+                patWrap.classList.add("open");
+            } else {
+                textWrap.style.display = "block";
+                patWrap.classList.remove("open");
+            }
+        }
+
+        function pintarPadraoSec() {
+            document.querySelectorAll("#secPatternGrid .p-node").forEach(n => {
+                n.classList.toggle("on", secPatternSeq.includes(n.dataset.id));
+            });
+            document.getElementById("secPatternPreview").textContent = secPatternSeq.length
+                ? "Sequência: " + secPatternSeq.join("-")
+                : "Nenhum padrão desenhado";
+        }
+
+        function limparPadraoSec() {
+            secPatternSeq = [];
+            pintarPadraoSec();
+        }
+
+        function ativarNoPadraoSec(node) {
+            if (!node) return;
+            const id = node.dataset.id;
+            if (id && !secPatternSeq.includes(id)) {
+                secPatternSeq.push(id);
+                pintarPadraoSec();
+            }
+        }
+
+        const secPatternGrid = document.getElementById("secPatternGrid");
+        secPatternGrid.addEventListener("pointerdown", (e) => {
+            secPatternDragging = true;
+            ativarNoPadraoSec(e.target.closest(".p-node"));
+        });
+        secPatternGrid.addEventListener("pointermove", (e) => {
+            if (!secPatternDragging) return;
+            const el = document.elementFromPoint(e.clientX, e.clientY);
+            ativarNoPadraoSec(el && el.closest(".p-node"));
+        });
+        window.addEventListener("pointerup", () => { secPatternDragging = false; });
+
+        function toggleSwitch(id) {
+            const el = document.getElementById(id);
+            el.checked = !el.checked;
+            el.dispatchEvent(new Event("change"));
+        }
+
+        function emitirQS(nome, ativo) {
+            if (nome === "Wifi") document.getElementById("wifiSub").textContent = ativo ? "Conectado" : "Desligado";
+            enviarHost({ type: "qs", tile: nome, active: ativo });
+        }
+
+        function atualizarBrilho(val) {
+            const num = parseFloat(val);
+            document.getElementById("brightnessSub").textContent = Math.round(num * 100) + "%";
+            enviarHost({ type: "brightness", value: num });
+        }
+
+        function atualizarVolume(val) {
+            const num = parseFloat(val);
+            document.getElementById("volumeSub").textContent = Math.round(num * 100) + "%";
+            enviarHost({ type: "volume", value: num });
+        }
+
+        function pedirWallpaperHost() {
+            enviarHost({ type: "open-wallpaper" });
+        }
+
+        function atualizarCaixaTruth() {
+            const box = document.getElementById("truthJsonBox");
+            if (box) box.value = JSON.stringify(construirPayloadTruth(estadoAtualSeguranca), null, 2);
+        }
+
+        function pintarEstadoSeguranca(estado, origem = "json") {
+            const n = normalizarSeguranca(estado);
+            estadoAtualSeguranca = n;
+            const badge = document.getElementById("securityBadge");
+            const sub = document.getElementById("securitySub");
+            if (n.ativo) {
+                badge.textContent = "Bloqueio: " + n.tipo.toUpperCase();
+                sub.textContent = "Ativo (" + n.tipo + ") • fonte: " + origem;
+            } else {
+                badge.textContent = "Bloqueio: desligado";
+                sub.textContent = "Desativado • fonte: " + origem;
+            }
+            atualizarCaixaTruth();
+        }
+
+        function lerEstadoSeguranca() {
+            return normalizarSeguranca(estadoAtualSeguranca);
+        }
+
+        async function sincronizarSegurancaTruth() {
+            const caminhos = ["security-truth.json", "./security-truth.json", "../security-truth.json"];
+            for (const url of caminhos) {
+                try {
+                    const res = await fetch(url, { cache: "no-store" });
+                    if (res.ok) {
+                        const raw = await res.json();
+                        const norm = normalizarSeguranca(raw);
+                        localStorage.setItem("riv_security_state", JSON.stringify({ ...norm, truthOrigin: "json" }));
+                        pintarEstadoSeguranca(norm, "security-truth.json");
+                        return norm;
+                    }
+                } catch (_) {}
+            }
+
+            let localNorm = normalizarSeguranca(null);
+            try {
+                const parsed = JSON.parse(localStorage.getItem("riv_security_state"));
+                localNorm = normalizarSeguranca(parsed);
+            } catch (_) {}
+            pintarEstadoSeguranca(localNorm, "cache-local");
+            return localNorm;
+        }
+
+        function obterEstadoFormulario() {
+            const tipo = document.getElementById("secTipo").value;
+            if (tipo === "padrao") {
+                if (secPatternSeq.length < 3) {
+                    alert("Desenhe um padrão com ao menos 3 pontos.");
+                    return null;
+                }
+                return normalizarSeguranca({
+                    ativo: true,
+                    tipo: "padrao",
+                    chaveSecreta: hashFnv1a(secPatternSeq.join("-"))
+                });
+            }
+            const rawChave = document.getElementById("secChave").value.trim();
+            if (!rawChave) {
+                alert("Informe uma chave secreta.");
+                return null;
+            }
+            if (tipo === "pin" && !/^\d{4,}$/.test(rawChave)) {
+                alert("PIN deve conter apenas dígitos (mínimo 4).");
+                return null;
+            }
+            return normalizarSeguranca({
+                ativo: true,
+                tipo,
+                chaveSecreta: hashFnv1a(rawChave)
+            });
+        }
+
+        function ativarBloqueio() {
+            const estado = obterEstadoFormulario();
+            if (!estado) return;
+            const payload = construirPayloadTruth(estado);
+            localStorage.setItem("riv_security_state", JSON.stringify({ ...payload, truthOrigin: "settings" }));
+            enviarHost({ type: "security-update", state: payload });
+            pintarEstadoSeguranca(payload, "configurações");
+            document.getElementById("secChave").value = "";
+            limparPadraoSec();
+            alert("Bloqueio ativado na sessão. Para persistir no arquivo, cole o JSON da aba 'JSON de segurança (Acode)' no security-truth.json.");
+        }
+
+        function desativarBloqueio() {
+            const payload = construirPayloadTruth({ ativo: false, tipo: null, chaveSecreta: null });
+            localStorage.setItem("riv_security_state", JSON.stringify({ ...payload, truthOrigin: "settings" }));
+            enviarHost({ type: "security-update", state: payload });
+            pintarEstadoSeguranca(payload, "configurações");
+            alert("Bloqueio desativado na sessão. Atualize o security-truth.json no Acode se quiser persistir desligado.");
+        }
+
+        async function copiarTruthJson() {
+            const texto = JSON.stringify(construirPayloadTruth(estadoAtualSeguranca), null, 2);
+            document.getElementById("truthJsonBox").value = texto;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(texto);
+                    alert("JSON copiado. Cole em security-truth.json no Acode.");
+                    return;
+                }
+            } catch (_) {}
+            const box = document.getElementById("truthJsonBox");
+            box.focus();
+            box.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            alert("JSON selecionado. Copie e cole em security-truth.json no Acode.");
+        }
+
+        function aplicarJsonColado() {
+            const rawText = document.getElementById("truthJsonBox").value;
+            try {
+                const parsed = JSON.parse(rawText);
+                const payload = construirPayloadTruth(parsed);
+                localStorage.setItem("riv_security_state", JSON.stringify({ ...payload, truthOrigin: "json" }));
+                enviarHost({ type: "security-update", state: payload });
+                pintarEstadoSeguranca(payload, "JSON colado");
+                alert("JSON aplicado ao RivOS.");
+            } catch (_) {
+                alert("JSON inválido.");
+            }
+        }
+
+        function filtrarConfig(termo) {
+            const q = termo.toLowerCase().trim();
+            document.querySelectorAll(".settings-section[data-group]").forEach(sec => {
+                const texto = (sec.dataset.group + " " + sec.textContent).toLowerCase();
+                sec.style.display = !q || texto.includes(q) ? "" : "none";
+            });
+        }
+
+        if (canalSeguranca) {
+            canalSeguranca.onmessage = (ev) => {
+                const data = ev && ev.data;
+                if (data && data.source === "rivos-host" && data.type === "security-sync" && data.state) {
+                    pintarEstadoSeguranca(data.state, "host");
+                }
+            };
+        }
+
+        sincronizarSegurancaTruth();
+    </script>
+</body>
+</html>

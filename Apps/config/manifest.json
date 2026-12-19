@@ -1,0 +1,8 @@
+{
+    "nome_app": "Configurações",
+    "pacote": "com.rivos.settings",
+    "versao": "1.0",
+    "tipo_pacote": "ROPK",
+    "icone": "settings",
+    "entrada": "index.html"
+}
