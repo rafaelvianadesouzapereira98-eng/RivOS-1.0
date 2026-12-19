@@ -4,5 +4,8 @@
   },
   {
     "caminho": "Github/manifest.json"
+  },
+  {
+    "caminho": "config/manifest.json"
   }
 ]
