@@ -1,0 +1,13 @@
+{
+  "sistema": "RivOS",
+  "versao_politica": "1.0.0-no-biometrics",
+  "biometria": {
+    "facial": false,
+    "impressao_digital": false
+  },
+  "ativo": true,
+  "tipo": "pin",
+  "chaveSecreta": "sec_fdc422fd",
+  "algoritmo": "FNV1A-32",
+  "exibir_binario_hash": true
+}

@@ -1,0 +1,13 @@
+{
+  "versao_atual": "RivOS.B05",
+  "versao_recente": "RivOS.B05",
+  "builds": [
+    {
+      "codigo": "RivOS.B10",
+      "nome_amigavel": "RivOS 0.5 Beta",
+      "tipo": "beta",
+      "arquivo": "index.B05.html",
+      "changelog": "Versão inicial de testes do sistema RivOS UI."
+    }
+  ]
+}
