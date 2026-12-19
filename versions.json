@@ -1,6 +1,6 @@
 {
-  "versao_atual": "RivOS Beta 0.5",
-  "versao_recente": "RivOS.B05",
+  "versao_atual": "RivOS official 0.5",
+  "versao_recente": "RivOS.R05",
   "builds": [
     {
       "codigo": "RivOS.B05",
@@ -9,10 +9,6 @@
       "arquivo": "index.B05.html",
       "changelog": "Versão inicial de testes do sistema RivOS UI."
     },
-    {
-  "versao_atual": "RivOS official 0.5",
-  "versao_recente": "RivOS.R05",
-  "builds": [
     {
       "codigo": "RivOS.R05",
       "nome_amigavel": "RivOS 0.5 official",
